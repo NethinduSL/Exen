@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XEN Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+
+  body {
+    background: #121212;
+    color: #eee;
+    font-family: 'Roboto Mono', monospace, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: 3rem;
+    margin-bottom: 30px;
+    letter-spacing: 0.15em;
+    color: #00ffcc;
+    text-shadow: 0 0 8px #00ffcc;
+  }
+
+  #calculator {
+    background: #1e1e1e;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 255, 204, 0.3);
+    width: 320px;
+    padding: 25px 20px 30px;
+  }
+
+  #display {
+    width: 100%;
+    height: 50px;
+    font-size: 28px;
+    background: #121212;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 15px;
+    color: #00ffcc;
+    text-align: right;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+    box-shadow: inset 0 0 8px #00ffcc;
+    user-select: none;
+  }
+
+  .btn {
+    background: #222;
+    border: none;
+    border-radius: 12px;
+    color: #00ffcc;
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 65px;
+    height: 55px;
+    margin: 8px 6px 8px 0;
+    box-shadow: 0 4px 8px rgba(0, 255, 204, 0.3);
+    transition: background 0.3s, box-shadow 0.3s;
+    user-select: none;
+  }
+
+  .btn:hover {
+    background: #00ffcc;
+    color: #121212;
+    box-shadow: 0 6px 14px #00ffcc;
+  }
+
+  #clear {
+    background: #ff4d4d;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 77, 77, 0.6);
+  }
+
+  #clear:hover {
+    background: #ff1a1a;
+    box-shadow: 0 6px 16px #ff1a1a;
+    color: #fff;
+  }
+
+  #equals {
+    background: #00cc66;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 204, 102, 0.6);
+  }
+
+  #equals:hover {
+    background: #00994d;
+    box-shadow: 0 6px 16px #00994d;
+    color: #fff;
+  }
+
+  #popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #222;
+    border: 2px solid #00ffcc;
+    padding: 25px 30px;
+    display: none;
+    z-index: 1000;
+    width: 260px;
+    text-align: center;
+    border-radius: 16px;
+    box-shadow: 0 0 20px #00ffcc;
+    color: #00ffcc;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  #popup button {
+    margin-top: 20px;
+    padding: 8px 18px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    background: #00ffcc;
+    color: #121212;
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 255, 204, 0.7);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  #popup button:hover {
+    background: #00cc99;
+    box-shadow: 0 6px 16px #00cc99;
+  }
+
+  #overlay {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    z-index: 999;
+  }
+
+  /* Responsive */
+  @media (max-width: 360px) {
+    #calculator {
+      width: 90vw;
+      padding: 20px 15px 25px;
+    }
+    .btn {
+      width: 22vw;
+      height: 50px;
+      margin: 6px 4px 6px 0;
+      font-size: 20px;
+    }
+    #display {
+      font-size: 24px;
+      height: 45px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>XEN</h1>
+
+<div id="calculator" aria-label="Calculator">
+  <input type="text" id="display" aria-live="polite" aria-label="Calculator display" readonly />
+  <div>
+    <button class="btn" data-val="7" aria-label="7">7</button>
+    <button class="btn" data-val="8" aria-label="8">8</button>
+    <button class="btn" data-val="9" aria-label="9">9</button>
+    <button class="btn" data-val="/" aria-label="Divide">÷</button>
+  </div>
+  <div>
+    <button class="btn" data-val="4" aria-label="4">4</button>
+    <button class="btn" data-val="5" aria-label="5">5</button>
+    <button class="btn" data-val="6" aria-label="6">6</button>
+    <button class="btn" data-val="*" aria-label="Multiply">×</button>
+  </div>
+  <div>
+    <button class="btn" data-val="1" aria-label="1">1</button>
+    <button class="btn" data-val="2" aria-label="2">2</button>
+    <button class="btn" data-val="3" aria-label="3">3</button>
+    <button class="btn" data-val="-" aria-label="Minus">−</button>
+  </div>
+  <div>
+    <button class="btn" data-val="0" aria-label="0">0</button>
+    <button class="btn" data-val="(" aria-label="Open parenthesis">(</button>
+    <button class="btn" data-val=")" aria-label="Close parenthesis">)</button>
+    <button class="btn" data-val="+" aria-label="Plus">+</button>
+  </div>
+  <div>
+    <button class="btn" id="clear" aria-label="Clear">C</button>
+    <button class="btn" id="equals" aria-label="Equals">=</button>
+  </div>
+</div>
+
+<div id="overlay" aria-hidden="true"></div>
+<div id="popup" role="dialog" aria-modal="true" aria-labelledby="popup-content">
+  <div id="popup-content"></div>
+  <button id="popup-close" aria-label="Close popup">Close</button>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  const buttons = document.querySelectorAll('.btn[data-val]');
+  const clearBtn = document.getElementById('clear');
+  const equalsBtn = document.getElementById('equals');
+  const popup = document.getElementById('popup');
+  const popupContent = document.getElementById('popup-content');
+  const popupClose = document.getElementById('popup-close');
+  const overlay = document.getElementById('overlay');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      display.value += btn.getAttribute('data-val');
+      checkQuery(display.value);
+    });
+  });
+
+  clearBtn.addEventListener('click', () => {
+    display.value = '';
+  });
+
+  equalsBtn.addEventListener('click', () => {
+    try {
+      // eslint-disable-next-line no-eval
+      display.value = eval(display.value);
+    } catch {
+      alert('Invalid expression');
+    }
+  });
+
+  let lastQuery = '';
+
+  function checkQuery(value) {
+    if (value.length > 0 && value.length <= 4 && value !== lastQuery) {
+      lastQuery = value;
+      fetch(`https://bit-x-apis.vercel.app/xen?q=${encodeURIComponent(value)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.error) {
+            popupContent.innerHTML = `<strong>${data.name}</strong><br/>Price: ${data.price}`;
+            overlay.style.display = 'block';
+            popup.style.display = 'block';
+
+            popupClose.onclick = () => {
+              popup.style.display = 'none';
+              overlay.style.display = 'none';
+              window.location.href = data.link;
+            };
+          }
+        })
+        .catch(() => {
+          // ignore errors
+        });
+    }
+  }
+</script>
+
+</body>
+</html>
